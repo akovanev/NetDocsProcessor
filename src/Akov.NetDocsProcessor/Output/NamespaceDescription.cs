@@ -1,3 +1,4 @@
+using System.Text.Json.Serialization;
 using Akov.NetDocsProcessor.Common;
 
 namespace Akov.NetDocsProcessor.Output;
@@ -7,25 +8,22 @@ namespace Akov.NetDocsProcessor.Output;
 /// </summary>
 public class NamespaceDescription
 {
-    
-#if NET7_0_OR_GREATER
-    
+    /// <summary>
+    /// The namespace name. Empty for the global namespace.
+    /// </summary>
+    public required string Name { get; set; }
+
     /// <summary>
     /// The reference to the page info.
     /// </summary>
     public required PageInfo Self { get; set; }
-    
-#else
 
     /// <summary>
-    /// The reference to the page info.
+    /// Always <see cref="Common.ElementType.Namespace"/>.
     /// </summary>
-    public PageInfo Self { get; set;} = default!;
-    
-#endif
-
+    [JsonIgnore]
     public ElementType ElementType => ElementType.Namespace;
-    
+
     /// <summary>
     /// The list of type descriptions.
     /// </summary>

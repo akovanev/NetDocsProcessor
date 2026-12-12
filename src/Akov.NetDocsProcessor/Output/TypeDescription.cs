@@ -1,3 +1,4 @@
+using System.Text.Json.Serialization;
 using Akov.NetDocsProcessor.Common;
 
 namespace Akov.NetDocsProcessor.Output;
@@ -5,146 +6,119 @@ namespace Akov.NetDocsProcessor.Output;
 /// <summary>
 /// The type description for classes, interfaces, records, structs, enums and delegates.
 /// </summary>
-public class TypeDescription : IXmlMemberBaseElement
+public class TypeDescription : DocumentedElement
 {
-    public TypeDescription()
-    {
-        Constructors = new List<MemberDescription>();
-        Fields = new List<MemberDescription>();
-        Methods = new List<MemberDescription>();
-        Properties = new List<MemberDescription>();
-        Events = new List<MemberDescription>();
-        EnumMembers = new List<EnumMemberDescription>();
-    }
-
-#if NET7_0_OR_GREATER
-    
     /// <summary>
-    /// The type name.
+    /// The type kind e.g. `Class`, `Interface`, `Record` etc.
+    /// </summary>
+    public required ElementType ElementType { get; set; }
+
+    /// <summary>
+    /// The metadata name of the type, e.g. <c>Dictionary`2</c>.
     /// </summary>
     public required string Name { get; set; }
-    
-    /// <summary>
-    /// The type fullname.
-    /// </summary>
-    public required string FullName { get; set; }
-    
-    /// <summary>
-    /// The type fullname.
-    /// </summary>
-    public required string CommentId { get; set; }
 
     /// <summary>
-    /// The reference to the page info.
+    /// The type name with the namespace as it is written in C#,
+    /// e.g. <c>System.Collections.Generic.Dictionary&lt;TKey, TValue&gt;</c>.
+    /// </summary>
+    public required string FullName { get; set; }
+
+    /// <summary>
+    /// The full declaration as it is written in C#,
+    /// e.g. <c>public abstract class Repository&lt;T&gt; : IRepository&lt;T&gt; where T : class</c>.
+    /// </summary>
+    public required string Signature { get; set; }
+
+    /// <summary>
+    /// The reference to the page info. The display name is the C# name with the containing types.
     /// </summary>
     public required PageInfo Self { get; set; }
-    
+
     /// <summary>
     /// The reference to the namespace page info.
     /// </summary>
+    [BackReference]
     public required PageInfo Namespace { get; set; }
-    
+
     /// <summary>
-    /// The payload.
+    /// The modifiers.
     /// </summary>
     public required PayloadInfo PayloadInfo { get; set; }
 
-#else
-    
     /// <summary>
-    /// The type name.
+    /// The base type if it is not Object, ValueType, Enum or a delegate base.
     /// </summary>
-    public string Name { get; set; } = default!;
-    
-    /// <summary>
-    /// The type fullname.
-    /// </summary>
-    public string FullName { get; set; } = default!;
-    
-    /// <summary>
-    /// The type fullname.
-    /// </summary>
-    public string CommentId { get; set; } = default!;
-    
-    /// <summary>
-    /// The reference to the page info.
-    /// </summary>
-    public PageInfo Self { get; set; } = default!;
+    public string? BaseType { get; set; }
 
     /// <summary>
-    /// The reference to the namespace page info.
+    /// The implemented interfaces.
     /// </summary>
-    public PageInfo Namespace { get; set; } = default!;
-    
-    /// <summary>
-    /// The payload.
-    /// </summary>
-    public PayloadInfo PayloadInfo { get; set; } = default!;
-
-#endif
-    
-    /// <summary>
-    /// The main page element e.g. `Class`, `Interface`, `Record` etc. 
-    /// </summary>
-    public ElementType ElementType { get; set; }
-    
-    /// <summary>
-    /// The title for the type.
-    /// </summary>
-    public string? Title { get; set; }
-    
-    /// <summary>
-    /// The xml summary for the type.
-    /// </summary>
-    public string? Summary { get; set; }
-    
-    /// <summary>
-    /// The xml example for the type.
-    /// </summary>
-    public string? Example { get; set; }
-    
-    /// <summary>
-    /// The remarks for the type.
-    /// </summary>
-    public string? Remarks { get; set; }
+    public List<string> Interfaces { get; set; } = new();
 
     /// <summary>
-    /// The type parameters list.
+    /// The generic type parameters.
     /// </summary>
-    public List<TypeParameterInfo>? TypeParameters { get; set; }
+    public List<TypeParameterInfo> TypeParameters { get; set; } = new();
+
+    /// <summary>
+    /// The parameters of a delegate.
+    /// </summary>
+    public List<ParameterInfo> Parameters { get; set; } = new();
+
+    /// <summary>
+    /// The return type of a delegate.
+    /// </summary>
+    public string? ReturnType { get; set; }
+
+    /// <summary>
+    /// The text of the returns tag of a delegate.
+    /// </summary>
+    public string? Returns { get; set; }
+
+    /// <summary>
+    /// The list of fields.
+    /// </summary>
+    public List<MemberDescription> Fields { get; } = new();
 
     /// <summary>
     /// The list of constructors.
     /// </summary>
-    public List<MemberDescription> Fields { get; }
-    
+    public List<MemberDescription> Constructors { get; } = new();
+
     /// <summary>
-    /// The list of constructors.
+    /// The list of properties and indexers.
     /// </summary>
-    public List<MemberDescription> Constructors { get; }
-    
+    public List<MemberDescription> Properties { get; } = new();
+
     /// <summary>
     /// The list of methods.
     /// </summary>
-    public List<MemberDescription> Methods { get; }
-    
+    public List<MemberDescription> Methods { get; } = new();
+
     /// <summary>
-    /// The list of properties.
+    /// The list of user-defined operators and conversions.
     /// </summary>
-    public List<MemberDescription> Properties { get; }
-    
+    public List<MemberDescription> Operators { get; } = new();
+
     /// <summary>
     /// The list of events.
     /// </summary>
-    public List<MemberDescription> Events { get; }
-    
+    public List<MemberDescription> Events { get; } = new();
+
     /// <summary>
     /// The list of enums members if type is enumeration.
     /// </summary>
-    public List<EnumMemberDescription> EnumMembers { get; }
-    
+    public List<EnumMemberDescription> EnumMembers { get; } = new();
+
     /// <summary>
-    /// The list of the related references.
+    /// All the members except the enum members: fields, constructors, properties, methods, operators and events.
     /// </summary>
-    public List<PageInfo>? SeeAlso { get; set; }
+    [JsonIgnore]
+    public IEnumerable<MemberDescription> Members
+        => Fields.Concat(Constructors).Concat(Properties).Concat(Methods).Concat(Operators).Concat(Events);
+
+    /// <summary>Returns the full declaration as it is written in C#.</summary>
+    /// <returns>The type declaration.</returns>
+    public override string ToString() => Signature;
 }

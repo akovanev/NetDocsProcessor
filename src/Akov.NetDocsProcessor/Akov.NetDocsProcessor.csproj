@@ -1,22 +1,26 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
     <PropertyGroup>
-        <TargetFrameworks>net8.0;net7.0;net6.0;netstandard2.1</TargetFrameworks>
+        <TargetFrameworks>netstandard2.1;net6.0;net8.0;net9.0;net10.0;net11.0</TargetFrameworks>
+        <LangVersion>latest</LangVersion>
+        <!-- The older frameworks are targeted on purpose, their end of support is known. -->
+        <CheckEolTargetFramework>false</CheckEolTargetFramework>
+        <SuppressTfmSupportBuildWarnings>true</SuppressTfmSupportBuildWarnings>
         <ImplicitUsings>enable</ImplicitUsings>
         <Nullable>enable</Nullable>
+        <GenerateDocumentationFile>true</GenerateDocumentationFile>
         <Authors>Oleksandr Kovanev</Authors>
-        <Description>Obtains data from .net assemblies and generated xml documentation.</Description>
+        <Description>Turns a compiled .NET assembly and its XML documentation into structured, LLM-ready API knowledge: a compact C# outline, Markdown or JSON, plus API diffs between versions and documentation-gap reports. Metadata-only, the assembly is never loaded or executed.</Description>
         <PackageLicenseExpression>MIT</PackageLicenseExpression>
         <PackageProjectUrl>https://github.com/akovanev/NetDocsProcessor</PackageProjectUrl>
         <RepositoryType>git</RepositoryType>
         <RepositoryUrl>https://github.com/akovanev/NetDocsProcessor.git</RepositoryUrl>
         <Copyright>Oleksandr Kovanev</Copyright>
         <Company />
-        <PackageTags>Documentation;Xml</PackageTags>
+        <PackageTags>Documentation;Xml;AI;LLM;Agents;API;Roslyn</PackageTags>
         <NeutralLanguage>en</NeutralLanguage>
-        <Version>1.0.7</Version>
+        <Version>2.0.0</Version>
         <GeneratePackageOnBuild>true</GeneratePackageOnBuild>
-        <LangVersion>latestmajor</LangVersion>
         <PackageIcon>logo.png</PackageIcon>
         <PackageReadmeFile>README.md</PackageReadmeFile>
         <PackRelease>true</PackRelease>
@@ -32,8 +36,12 @@
     </ItemGroup>
 
     <ItemGroup>
-      <PackageReference Include="Microsoft.CodeAnalysis.CSharp" Version="4.5.0" />
-      <PackageReference Include="System.Configuration.ConfigurationManager" Version="4.4.0" />
+      <PackageReference Include="Microsoft.CodeAnalysis.CSharp" Version="5.0.0" />
+    </ItemGroup>
+
+    <!-- System.Text.Json of these frameworks is missing or too old for the JSON output. -->
+    <ItemGroup Condition="'$(TargetFramework)' == 'netstandard2.1' Or '$(TargetFramework)' == 'net6.0'">
+      <PackageReference Include="System.Text.Json" Version="8.0.5" />
     </ItemGroup>
 
 </Project>
