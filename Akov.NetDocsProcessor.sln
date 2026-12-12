@@ -16,6 +16,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Akov.Chillout", "demo\Akov.
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Akov.NetDocsProcessor.IntegrationTests", "tests\Akov.NetDocsProcessor.IntegrationTests\Akov.NetDocsProcessor.IntegrationTests.csproj", "{8468263D-9478-4BB7-BEA5-7FEB12E55239}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Akov.NetDocsProcessor.Tool", "src\Akov.NetDocsProcessor.Tool\Akov.NetDocsProcessor.Tool.csproj", "{7B0C2D1E-5A4F-4E6B-9C3D-2F8A1B6E4D90}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -42,8 +44,13 @@ Global
 		{8468263D-9478-4BB7-BEA5-7FEB12E55239}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{8468263D-9478-4BB7-BEA5-7FEB12E55239}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{8468263D-9478-4BB7-BEA5-7FEB12E55239}.Release|Any CPU.Build.0 = Release|Any CPU
+		{7B0C2D1E-5A4F-4E6B-9C3D-2F8A1B6E4D90}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{7B0C2D1E-5A4F-4E6B-9C3D-2F8A1B6E4D90}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{7B0C2D1E-5A4F-4E6B-9C3D-2F8A1B6E4D90}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{7B0C2D1E-5A4F-4E6B-9C3D-2F8A1B6E4D90}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(NestedProjects) = preSolution
+		{7B0C2D1E-5A4F-4E6B-9C3D-2F8A1B6E4D90} = {2D2FAD86-6098-48AC-BA4A-1E36575AF15A}
 		{019E00CE-288A-4F2C-998B-C4066DA01D34} = {FF5B0A1A-F64E-46A1-84D7-7526A7518849}
 		{054B4C32-D84F-466F-974D-9BAC6B9F598C} = {2D2FAD86-6098-48AC-BA4A-1E36575AF15A}
 		{F6E8E6DE-5991-4FB2-B964-0817EF3022F9} = {5F30413F-E55F-4830-A50E-6CC0F2D63124}

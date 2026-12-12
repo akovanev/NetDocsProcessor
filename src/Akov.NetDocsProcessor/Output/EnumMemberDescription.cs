@@ -1,65 +1,28 @@
+
 namespace Akov.NetDocsProcessor.Output;
 
-public class EnumMemberDescription : IXmlMemberBaseElement
+/// <summary>
+/// The description of an enum member.
+/// </summary>
+public class EnumMemberDescription : DocumentedElement
 {
-
-    #if NET7_0_OR_GREATER
-    
     /// <summary>
-    /// The element name.
+    /// The member name.
     /// </summary>
     public required string Name { get; set; }
-    
+
     /// <summary>
-    /// The element fullname.
+    /// The constant value of the member.
     /// </summary>
-    public required string CommentId { get; set; }
-    
+    public string? Value { get; set; }
+
     /// <summary>
-    /// The reference to the enum page info. 
+    /// The reference to the enum page info.
     /// </summary>
+    [BackReference]
     public required PageInfo Parent { get; set; }
-   
-#else
-    
-    /// <summary>
-    /// The element name.
-    /// </summary>
-    public string Name { get; set; } = default!;
 
-    /// <summary>
-    /// The element fullname.
-    /// </summary>
-    public string CommentId { get; set; } = default!;
-    
-    /// <summary>
-    /// The reference to the enum page info. 
-    /// </summary>
-    public PageInfo Parent { get; set; } = default!;
-    
-#endif
-    
-    /// <summary>
-    /// The xml summary for the member.
-    /// </summary>
-    public string? Summary { get; set; }
-    
-    /// <summary>
-    /// The xml example for the member.
-    /// </summary>
-    public string? Example { get; set; }
-    
-    /// <summary>
-    /// The remarks for the type.
-    /// </summary>
-    public string? Remarks { get; set; }
-
-    /// <summary>
-    /// TypeParameters don't exist for enumerations.
-    /// </summary>
-    public List<TypeParameterInfo>? TypeParameters
-    {
-        get => null;
-        set {}
-    }
+    /// <summary>Returns the member as it is written in C#.</summary>
+    /// <returns>The name with the value.</returns>
+    public override string ToString() => Value is null ? Name : $"{Name} = {Value}";
 }

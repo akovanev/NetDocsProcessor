@@ -1,206 +1,75 @@
-using System.Text;
 using Akov.NetDocsProcessor.Common;
-using Akov.NetDocsProcessor.Extensions;
-using Akov.NetDocsProcessor.Input;
 
 namespace Akov.NetDocsProcessor.Output;
 
 /// <summary>
-/// The member description for constructors, methods, properties and events.
+/// The member description for constructors, fields, properties, methods, events and operators.
 /// </summary>
-public class MemberDescription : IXmlMemberElement
+public class MemberDescription : DocumentedElement
 {
-    
-#if NET7_0_OR_GREATER
-    
     /// <summary>
-    /// The main page element e.g. `Method`, `Property`, `Event` etc. 
+    /// The member kind.
     /// </summary>
-    public required string MemberType { get; set; }
+    public required MemberType MemberType { get; set; }
 
     /// <summary>
-    /// The type name.
+    /// The member name as it is written in C#. The type name for constructors.
     /// </summary>
     public required string Name { get; set; }
 
     /// <summary>
-    /// The type fullname.
+    /// The full declaration as it is written in C#,
+    /// e.g. <c>public string GetGreeting(string name, int count = 1)</c>.
     /// </summary>
-    public required string CommentId { get; set; }
+    public required string Signature { get; set; }
 
     /// <summary>
-    /// The reference to the page info.
+    /// The reference to the page info. The display name contains the parameters.
     /// </summary>
     public required PageInfo Self { get; set; }
-    
+
     /// <summary>
-    /// The reference to the parent page info. This can be a class, struct, record or interface. 
+    /// The reference to the parent page info. This can be a class, struct, record or interface.
     /// </summary>
+    [BackReference]
     public required PageInfo Parent { get; set; }
-    
+
     /// <summary>
-    /// The payload.
+    /// The modifiers.
     /// </summary>
     public required PayloadInfo PayloadInfo { get; set; }
-    
-#else
 
     /// <summary>
-    /// The main page element e.g. `Method`, `Property`, `Event` etc. 
-    /// </summary>
-    public string MemberType { get; set; } = default!;
-    
-    /// <summary>
-    /// The type name.
-    /// </summary>
-    public string Name { get; set; } = default!;
-
-    /// <summary>
-    /// The type fullname.
-    /// </summary>
-    public string CommentId { get; set; } = default!;
-   
-    /// <summary>
-    /// The reference to the page info.
-    /// </summary>
-    public PageInfo Self { get; set; } = default!;
-
-    /// <summary>
-    /// The reference to the parent page info. This can be a class, struct, record or interface. 
-    /// </summary>
-    public PageInfo Parent { get; set; } = default!;
-    
-    /// <summary>
-    /// The payload.
-    /// </summary>
-    public PayloadInfo PayloadInfo { get; set; } = default!;
-
-#endif
-    
-    /// <summary>
-    /// The method, event or property return type.
+    /// The type of a field, property or event, or the return type of a method. Null for constructors.
     /// </summary>
     public string? ReturnType { get; set; }
-    
+
     /// <summary>
-    /// The title for the member.
+    /// The generic type parameters of a method.
     /// </summary>
-    public string? Title { get; set; }
-    
+    public List<TypeParameterInfo> TypeParameters { get; set; } = new();
+
     /// <summary>
-    /// The xml summary for the member.
+    /// The parameters of a constructor, method, operator or indexer.
     /// </summary>
-    public string? Summary { get; set; }
-    
+    public List<ParameterInfo> Parameters { get; set; } = new();
+
     /// <summary>
-    /// The xml example for the member.
-    /// </summary>
-    public string? Example { get; set; }
-    
-    /// <summary>
-    /// The remarks for the type.
-    /// </summary>
-    public string? Remarks { get; set; }
-    
-    /// <summary>
-    /// The type parameters list.
-    /// </summary>
-    public List<TypeParameterInfo>? TypeParameters { get; set; }
-    
-    /// <summary>
-    /// The parameters list.
-    /// </summary>
-    public List<ParameterInfo>? Parameters { get; set; }
-    
-    /// <summary>
-    /// The returns for the method.
+    /// The text of the returns tag.
     /// </summary>
     public string? Returns { get; set; }
-    
+
+    /// <summary>
+    /// The text of the value tag.
+    /// </summary>
+    public string? Value { get; set; }
+
     /// <summary>
     /// The declared exceptions.
     /// </summary>
-    public List<ExceptionInfo>? Exceptions { get; set; }
-    
-    /// <summary>
-    /// The list of the related references.
-    /// </summary>
-    public List<PageInfo>? SeeAlso { get; set; }
+    public List<ExceptionInfo> Exceptions { get; set; } = new();
 
-    public override string ToString()
-    {
-        var builder = new StringBuilder();
-
-        if (PayloadInfo.AccessLevel == AccessLevel.ProtectedInternal)
-        {
-            builder.Append("protected internal ");
-        }
-        else
-        {
-            builder.Append($"{PayloadInfo.AccessLevel.ToString().ToLower()} ");
-        }
-
-        if (PayloadInfo.IsAbstract && Parent.ElementType is not ElementType.Interface)
-        {
-            builder.Append("abstract ");
-        }
-
-        if (PayloadInfo.IsOverride)
-        {
-            builder.Append("override ");
-        }
-
-        if (PayloadInfo.IsSealed)
-        {
-            builder.Append("sealed ");
-        }
-
-        if (PayloadInfo.IsStatic)
-        {
-            builder.Append(PayloadInfo.IsConst ? "const " : "static ");
-        }
-
-        if (PayloadInfo.IsReadOnlyField)
-        {
-            builder.Append("readonly ");
-        }
-        
-        if (PayloadInfo.IsVirtual)
-        {
-            builder.Append("virtual ");
-        }
-        
-        if (PayloadInfo.IsAsync == true)
-        {
-            builder.Append("async ");
-        }
-        
-        if (ReturnType is not null)
-        {
-            builder.Append($"{ReturnType.GetTypeAliasOrName()} ");
-        }
-
-        builder.Append($"{Self.DisplayName} ");
-
-        bool isPropertyAndHasGetter = PayloadInfo.HasGetMethod == true;
-        bool isPropertyAndHasSetter = PayloadInfo.HasSetMethod == true;
-
-        if (!isPropertyAndHasGetter && !isPropertyAndHasSetter) return builder.ToString();
-        
-        builder.Append(" { ");
-            
-        if (isPropertyAndHasGetter)
-        {
-            builder.Append("get; ");
-        }
-            
-        if (isPropertyAndHasSetter)
-        {
-            builder.Append("set; ");
-        }
-            
-        builder.Append("} ");
-
-        return builder.ToString();
-    }
+    /// <summary>Returns the full declaration as it is written in C#.</summary>
+    /// <returns>The member declaration.</returns>
+    public override string ToString() => Signature;
 }

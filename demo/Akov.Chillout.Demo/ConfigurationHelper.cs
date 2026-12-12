@@ -9,9 +9,8 @@ public class ConfigurationHelper
 
     public static AssemblyPaths GetAssemblyPaths()
     {
-        string currentDirectory = Directory.GetCurrentDirectory();
-        string fullDllPath = Path.Combine(currentDirectory, DllPath);
-        string fullXmlPath = Path.Combine(currentDirectory, XmlPath);
+        string fullDllPath = Path.Combine(AppContext.BaseDirectory, DllPath);
+        string fullXmlPath = Path.Combine(AppContext.BaseDirectory, XmlPath);
         return new AssemblyPaths(fullDllPath, fullXmlPath);
     }
 }

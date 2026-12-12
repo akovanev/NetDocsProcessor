@@ -139,6 +139,15 @@ public class GoCrazyTravelerService : GoServiceBase<CrazyTraveler>
     }
 
     /// <summary>
+    /// Removes a traveler added with <see cref="AddTraveler(CrazyTraveler)"/>.
+    /// </summary>
+    /// <param name="lastName">The last name of the traveler.</param>
+    /// <returns><see langword="true"/> if the traveler was removed.</returns>
+    /// <seealso cref="VisitedList"/>
+    [Obsolete("Travelers are never removed.")]
+    public bool RemoveTraveler(string lastName) => _visitedCountryList.Remove(lastName);
+
+    /// <summary>
     /// Awesome method.
     /// </summary>
     /// <param name="name">The name.</param>

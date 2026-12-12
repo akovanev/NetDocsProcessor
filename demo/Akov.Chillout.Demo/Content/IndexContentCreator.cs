@@ -17,7 +17,7 @@ public class IndexContentCreator
             {
                 builder.Append(Table.AddRow(@namespace.Self.DisplayName, Format.Url($"{@namespace.Self.Url}.md", "Link")));
             });
-        
+
         return builder.ToString();
     }
 }

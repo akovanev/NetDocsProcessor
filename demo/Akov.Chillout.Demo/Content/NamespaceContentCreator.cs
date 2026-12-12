@@ -13,14 +13,16 @@ public class NamespaceContentCreator
         builder
             .AppendLine(Format.H1(description.Self.DisplayName))
             .Append(Table.CreateHeaders("Type", "Description"))
-            .ForEach(description.Types.OrderBy(t => t.Self.DisplayName), type =>
+            .ForEach(description.Types, type =>
             {
-                builder.Append(Table.AddRow(Format.Url($"{type.Self.Url}.md", type.Self.DisplayName), type.Summary?.WithoutNewLines() ?? ""));
+                builder.Append(Table.AddRow(
+                    Format.Url($"{type.Self.Url}.md", Format.Escape(type.Self.DisplayName)),
+                    type.Summary.WithoutNewLines() ?? ""));
             })
             .AppendLine()
             .Append("Index ")
-            .AppendLine(Format.Url("index.md", "index.md"));
-        
+            .AppendLine(Format.Url("Index.md", "Index.md"));
+
         return builder.ToString();
     }
 }
